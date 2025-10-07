@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV Switcher Desktop - Aplicación Profesional</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --vmix-dark: #1e1e1e;
+            --vmix-gray: #2d2d30;
+            --vmix-light-gray: #3e3e42;
+            --vmix-blue: #0078d7;
+            --vmix-green: #107c10;
+            --vmix-red: #d13438;
+            --vmix-yellow: #f2c811;
+            --vmix-text: #cccccc;
+            --vmix-border: #454545;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--vmix-dark);
+            color: var(--vmix-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .vmix-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        /* Header estilo vMix */
+        .vmix-header {
+            background: var(--vmix-gray);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--vmix-border);
+            -webkit-app-region: drag;
+            user-select: none;
+        }
+        
+        .vmix-logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .vmix-logo-icon {
+            color: var(--vmix-blue);
+            font-size: 24px;
+            margin-right: 8px;
+        }
+        
+        .vmix-logo-text {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .current-time {
+            font-size: 14px;
+            color: var(--vmix-text);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 3px;
+            border: 1px solid var(--vmix-border);
+            -webkit-app-region: no-drag;
+        }
+        
+        /* Contenido principal */
+        .vmix-main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Panel izquierdo - Canales */
+        .vmix-sidebar {
+            width: 300px;
+            background: var(--vmix-gray);
+            border-right: 1px solid var(--vmix-border);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .vmix-panel {
+            padding: 15px;
+        }
+        
+        .vmix-panel-header {
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--vmix-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .vmix-button {
+            background: var(--vmix-light-gray);
+            color: var(--vmix-text);
+            border: 1px solid var(--vmix-border);
+            padding: 6px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            -webkit-app-region: no-drag;
+        }
+        
+        .vmix-button:hover {
+            background: #464647;
+        }
+        
+        .vmix-button-primary {
+            background: var(--vmix-blue);
+            border-color: #006bc1;
+        }
+        
+        .vmix-button-primary:hover {
+            background: #006bc1;
+        }
+        
+        .vmix-button-danger {
+            background: var(--vmix-red);
+            border-color: #c22f32;
+        }
+        
+        .vmix-button-danger:hover {
+            background: #c22f32;
+        }
+        
+        .vmix-input {
+            width: 100%;
+            padding: 8px 10px;
+            background: var(--vmix-dark);
+            border: 1px solid var(--vmix-border);
+            border-radius: 3px;
+            color: var(--vmix-text);
+            margin-bottom: 10px;
+            font-size: 13px;
+            -webkit-app-region: no-drag;
+        }
+        
+        .vmix-input:focus {
+            outline: none;
+            border-color: var(--vmix-blue);
+        }
+        
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        .channel-button {
+            background: var(--vmix-light-gray);
+            border: 1px solid var(--vmix-border);
+            border-radius: 3px;
+            padding: 12px 8px;
+            cursor: pointer;
+            text-align: center;
+            position: relative;
+            transition: all 0.2s;
+            -webkit-app-region: no-drag;
+        }
+        
+        .channel-button:hover {
+            background: #464647;
+        }
+        
+        .channel-button.active {
+            border-color: var(--vmix-blue);
+            background: rgba(0, 120, 215, 0.2);
+        }
+        
+        .channel-number {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 11px;
+            color: #888;
+        }
+        
+        .channel-name {
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .channel-position {
+            font-size: 10px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        /* Área central - Reproductor */
+        .vmix-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #151515;
+            position: relative;
+        }
+        
+        /* Vista dual: Previa y General */
+        .dual-view {
+            display: flex;
+            flex: 1;
+            gap: 10px;
+            padding: 10px;
+        }
+        
+        .preview-container, .program-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+            border: 1px solid var(--vmix-border);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .preview-header, .program-header {
+            background: var(--vmix-gray);
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--vmix-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .vmix-preview, .vmix-program {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: transparent !important;
+        }
+        
+        .vmix-player {
+            width: 100%;
+            height: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .vmix-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            background-color: transparent !important;
+        }
+        
+        .transparent-image-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: transparent !important;
+            position: relative;
+        }
+        
+        .transparency-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(45deg, #2d2d30 25%, transparent 25%),
+                linear-gradient(-45deg, #2d2d30 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #2d2d30 75%),
+                linear-gradient(-45deg, transparent 75%, #2d2d30 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            opacity: 0.3;
+            z-index: -1;
+        }
+        
+        .player-placeholder {
+            text-align: center;
+            color: #555;
+        }
+        
+        .player-placeholder i {
+            font-size: 48px;
+            margin-bottom: 10px;
+            color: var(--vmix-blue);
+        }
+        
+        /* Overlays para logo y banner */
+        .logo-overlay {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            max-width: 120px;
+            max-height: 60px;
+            z-index: 5;
+            opacity: 0.9;
+            transition: all 0.3s ease;
+            background: transparent !important;
+        }
+        
+        .vmix-program:fullscreen .logo-overlay {
+            max-width: 200px;
+            max-height: 100px;
+            top: 25px;
+            right: 25px;
+        }
+        
+        .banner-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to right, #1a1a1a, #2a2a2a);
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 5;
+            border-top: 3px solid #e50914;
+            font-family: 'Arial', sans-serif;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+            transform: translateY(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .banner-overlay.visible {
+            transform: translateY(0);
+        }
+        
+        .banner-overlay .tv-logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .banner-overlay .logo-image {
+            height: 35px;
+            margin-right: 12px;
+            background: transparent;
+        }
+        
+        .banner-overlay .logo-text {
+            font-weight: bold;
+            font-size: 18px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        
+        .banner-overlay .program-info {
+            flex: 1;
+            padding: 0 20px;
+            text-align: center;
+        }
+        
+        .banner-overlay .program-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .banner-overlay .program-subtitle {
+            font-size: 13px;
+            color: #ddd;
+            font-style: italic;
+        }
+        
+        .breaking-news {
+            background: linear-gradient(90deg, #e50914, #ff6b6b);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+        
+        /* Botón de transición */
+        .transition-button {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--vmix-blue);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            -webkit-app-region: no-drag;
+        }
+        
+        .transition-button:hover {
+            background: #006bc1;
+            transform: scale(1.1);
+        }
+        
+        /* Banner editor */
+        .banner-editor {
+            position: absolute;
+            top: 60px;
+            left: 10px;
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid var(--vmix-border);
+            border-radius: 5px;
+            padding: 15px;
+            z-index: 20;
+            width: 320px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            -webkit-app-region: no-drag;
+        }
+        
+        .banner-editor h3 {
+            margin-bottom: 10px;
+            color: var(--vmix-blue);
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .editor-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .editor-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        /* Controles de reproducción */
+        .vmix-controls {
+            padding: 15px;
+            background: var(--vmix-gray);
+            border-top: 1px solid var(--vmix-border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            -webkit-app-region: no-drag;
+        }
+        
+        .control-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--vmix-light-gray);
+            border: 1px solid var(--vmix-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--vmix-text);
+            font-size: 14px;
+            -webkit-app-region: no-drag;
+        }
+        
+        .control-button:hover {
+            background: #464647;
+        }
+        
+        .control-button.play {
+            background: var(--vmix-green);
+            border-color: #0d6b0d;
+        }
+        
+        .control-button.play:hover {
+            background: #0d6b0d;
+        }
+        
+        .control-button.restart {
+            background: var(--vmix-yellow);
+            border-color: #d9b300;
+            color: #000;
+        }
+        
+        .control-button.restart:hover {
+            background: #d9b300;
+        }
+        
+        .control-button.active {
+            background: var(--vmix-blue);
+            color: white;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .volume-slider {
+            width: 80px;
+            -webkit-appearance: none;
+            height: 4px;
+            background: var(--vmix-light-gray);
+            border-radius: 2px;
+            outline: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--vmix-blue);
+            cursor: pointer;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: var(--vmix-light-gray);
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--vmix-blue);
+            width: 0%;
+            transition: width 0.1s;
+        }
+        
+        .position-info {
+            font-size: 13px;
+            color: #888;
+            margin-left: 15px;
+        }
+        
+        /* Utilidades */
+        .hidden {
+            display: none;
+        }
+        
+        .text-sm {
+            font-size: 12px;
+        }
+        
+        .text-xs {
+            font-size: 11px;
+        }
+        
+        .mt-10 {
+            margin-top: 10px;
+        }
+        
+        .mt-15 {
+            margin-top: 15px;
+        }
+        
+        /* Notificación */
+        .vmix-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background: var(--vmix-green);
+            border-radius: 3px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+        
+        .vmix-notification.show {
+            transform: translateX(0);
+        }
+        
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--vmix-dark);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--vmix-light-gray);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Context menu */
+        #channelContextMenu {
+            position: fixed;
+            background: var(--vmix-dark);
+            border: 1px solid var(--vmix-border);
+            border-radius: 3px;
+            padding: 5px 0;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .context-menu-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .context-menu-item:hover {
+            background: var(--vmix-light-gray);
+        }
+        
+        .context-menu-item.delete {
+            color: var(--vmix-red);
+        }
+        
+        /* Selector de tipo de medio */
+        .media-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .media-type-btn {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            background: var(--vmix-light-gray);
+            border: 1px solid var(--vmix-border);
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .media-type-btn.active {
+            background: var(--vmix-blue);
+            border-color: var(--vmix-blue);
+        }
+        
+        /* Indicadores de estado */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #888;
+        }
+        
+        .status-dot.playing {
+            background: var(--vmix-green);
+        }
+        
+        .status-dot.paused {
+            background: var(--vmix-yellow);
+        }
+        
+        .status-dot.stopped {
+            background: var(--vmix-red);
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+        }
+        
+        .control-label {
+            font-size: 12px;
+            color: #aaa;
+            min-width: 60px;
+        }
+        
+        .preview-controls {
+            padding: 10px;
+            background: var(--vmix-gray);
+            border-top: 1px solid var(--vmix-border);
+        }
+        
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        .transition-time-input {
+            width: 60px;
+            padding: 5px;
+            background: var(--vmix-dark);
+            border: 1px solid var(--vmix-border);
+            border-radius: 3px;
+            color: var(--vmix-text);
+            text-align: center;
+        }
+        
+        .close-editor {
+            background: none;
+            border: none;
+            color: var(--vmix-text);
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .toggle-overlay-btn {
+            font-size: 12px;
+            padding: 4px 8px;
+        }
+        
+        .banner-toggle {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--vmix-blue);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+        
+        /* Botón para mostrar banner temporal */
+        .show-banner-btn {
+            background: var(--vmix-yellow);
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        
+        .show-banner-btn:hover {
+            background: #e6b800;
+        }
+        
+        .show-banner-btn:disabled {
+            background: #666;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .banner-timer {
+            font-size: 12px;
+            color: #aaa;
+            margin-left: 10px;
+        }
+        
+        /* Botón para cargar archivos */
+        .file-upload-btn {
+            background: var(--vmix-green);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .file-upload-btn:hover {
+            background: #0d6b0d;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-info {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        /* Iframe de YouTube */
+        .youtube-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        /* Indicador de tipo de contenido */
+        .content-type-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            z-index: 5;
+        }
+        
+        /* Botón de reproducción manual */
+        .manual-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 120, 215, 0.8);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .manual-play-btn:hover {
+            background: rgba(0, 120, 215, 1);
+        }
+        
+        /* Controles para ajustar imagen PNG */
+        .image-controls {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px;
+            border-radius: 5px;
+            display: flex;
+            gap: 5px;
+            z-index: 10;
+        }
+        
+        .image-control-btn {
+            background: var(--vmix-light-gray);
+            border: 1px solid var(--vmix-border);
+            color: var(--vmix-text);
+            width: 30px;
+            height: 30px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .image-control-btn:hover {
+            background: #464647;
+        }
+        
+        .image-size-display {
+            font-size: 12px;
+            color: #aaa;
+            margin: 0 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Opciones para PNG */
+        .png-options {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+        }
+        
+        .option-label {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Estilos específicos para Electron */
+        .app-version {
+            position: absolute;
+            right: 150px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .electron-badge {
+            background: var(--vmix-blue);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="vmix-container">
+        <!-- Header con información de versión -->
+        <div class="vmix-header">
+            <div class="vmix-logo">
+                <i class="fas fa-tv vmix-logo-icon"></i>
+                <div class="vmix-logo-text">TV Switcher Desktop <span class="electron-badge">Desktop</span></div>
+                <div class="app-version" id="appVersion">v1.0.0</div>
+            </div>
+            <div class="current-time" id="currentTime">Cargando...</div>
+        </div>
+        
+        <!-- Contenido principal -->
+        <div class="vmix-main">
+            <!-- Panel izquierdo - Canales -->
+            <div class="vmix-sidebar">
+                <div class="vmix-panel">
+                    <div class="vmix-panel-header">
+                        <span>Gestión de Canales</span>
+                    </div>
+                    
+                    <div class="media-type-selector">
+                        <div class="media-type-btn active" data-type="video">Video</div>
+                        <div class="media-type-btn" data-type="image">Imagen</div>
+                    </div>
+                    
+                    <input type="text" class="vmix-input" id="channelName" placeholder="Nombre del canal">
+                    
+                    <!-- Opción para URL o carga de archivo -->
+                    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                        <input type="url" class="vmix-input" id="channelUrl" placeholder="URL del video/imagen/YouTube" style="flex: 1;">
+                        <button class="vmix-button" id="toggleUploadBtn" title="Cambiar a carga de archivo">
+                            <i class="fas fa-upload"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Sección de carga de archivos (oculta inicialmente) -->
+                    <div id="fileUploadSection" style="display: none;">
+                        <button class="file-upload-btn" id="selectFileBtn">
+                            <i class="fas fa-folder-open"></i> Seleccionar archivo
+                        </button>
+                        <input type="file" class="file-input" id="fileInput" accept="video/*,image/*">
+                        <div class="file-info" id="fileInfo">No se ha seleccionado ningún archivo</div>
+                    </div>
+                    
+                    <input type="number" class="vmix-input" id="imageDuration" placeholder="Duración imagen (segundos)" style="display: none;">
+                    
+                    <!-- Opciones para imágenes PNG -->
+                    <div class="png-options" id="pngOptions">
+                        <div style="font-size: 12px; color: #aaa; margin-bottom: 5px;">Opciones para PNG:</div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <label class="option-label">
+                                <input type="checkbox" id="showTransparencyGrid"> Mostrar cuadrícula
+                            </label>
+                            <label class="option-label">
+                                <input type="checkbox" id="preserveAspectRatio" checked> Mantener proporción
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button class="vmix-button vmix-button-primary" id="addChannelBtn">
+                            <i class="fas fa-plus"></i> Agregar
+                        </button>
+                        <button class="vmix-button" id="updateChannelBtn" style="display: none;">
+                            <i class="fas fa-sync"></i> Actualizar
+                        </button>
+                        <button class="vmix-button vmix-button-danger" id="cancelEditBtn" style="display: none;">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="vmix-panel" style="flex: 1; display: flex; flex-direction: column;">
+                    <div class="vmix-panel-header">
+                        <span>Canales</span>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="vmix-button vmix-button-danger" id="clearSelectedBtn" title="Eliminar seleccionado">
+                                <i class="fas fa-trash"></i> Eliminar Seleccionado
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="channels-grid" id="channelList">
+                        <div class="player-placeholder" id="emptyState">
+                            <i class="fas fa-tv"></i>
+                            <div>No hay canales</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Área central - Reproductor -->
+            <div class="vmix-center">
+                <!-- Vista dual -->
+                <div class="dual-view">
+                    <div class="preview-container">
+                        <div class="preview-header">
+                            <span>Vista Previa</span>
+                            <div class="status-indicator">
+                                <div class="status-dot stopped" id="previewStatus"></div>
+                                <span id="previewStatusText">Detenido</span>
+                            </div>
+                        </div>
+                        <div class="vmix-preview" id="previewPlayer">
+                            <div class="player-placeholder">
+                                <i class="fas fa-eye"></i>
+                                <div>Vista previa</div>
+                            </div>
+                            <div style="position: absolute; bottom: 60px; right: 10px; display: flex; gap: 5px; align-items: center;">
+                                <span style="font-size: 12px; color: white;">Transición en:</span>
+                                <input type="number" class="transition-time-input" id="transitionTime" min="0" max="60" value="0" title="Segundos para transición">
+                                <span style="font-size: 12px; color: white;">s</span>
+                            </div>
+                            <button class="transition-button" id="transitionBtn" title="Transpasar a vista general">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Controles específicos de vista previa -->
+                        <div class="preview-controls">
+                            <div class="progress-bar" id="previewProgressBar">
+                                <div class="progress-fill" id="previewProgressFill"></div>
+                            </div>
+                            <div class="time-display">
+                                <span id="previewCurrentTime">00:00</span>
+                                <span id="previewDuration">00:00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                                <div class="control-group">
+                                    <span class="control-label">Volumen:</span>
+                                    <input type="range" class="volume-slider" id="previewVolumeSlider" min="0" max="1" step="0.1" value="1">
+                                </div>
+                                <div>
+                                    <button class="vmix-button" id="skipBackBtn" title="Retroceder 10s">
+                                        <i class="fas fa-backward"></i> 10s
+                                    </button>
+                                    <button class="vmix-button" id="skipForwardBtn" title="Avanzar 10s">
+                                        10s <i class="fas fa-forward"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="program-container">
+                        <div class="program-header">
+                            <span>Vista General</span>
+                            <div class="status-indicator">
+                                <div class="status-dot stopped" id="programStatus"></div>
+                                <span id="programStatusText">Detenido</span>
+                            </div>
+                        </div>
+                        <div class="vmix-program" id="programPlayer">
+                            <div class="player-placeholder">
+                                <i class="fas fa-desktop"></i>
+                                <div>Vista general</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Banner editor -->
+                <div class="banner-editor" id="bannerEditor" style="display: none;">
+                    <h3>Editor de Banner Noticiario
+                        <button class="close-editor" id="closeBannerEditorBtn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </h3>
+                    <div class="editor-controls">
+                        <input type="text" class="vmix-input" id="channelNameInput" placeholder="Nombre del canal (ej: CRUCE TV)" value="CRUCE TV">
+                        <input type="text" class="vmix-input" id="programTitleInput" placeholder="Título del programa" value="NOTICIAS DE ÚLTIMA HORA">
+                        <input type="text" class="vmix-input" id="programSubtitleInput" placeholder="Subtítulo del programa" value="Información al minuto">
+                        <div style="display: flex; gap: 10px;">
+                            <input type="file" class="vmix-input" id="logoUpload" accept="image/*" style="flex: 1;">
+                            <button class="vmix-button toggle-overlay-btn" id="removeLogoBtn">
+                                <i class="fas fa-times"></i> Quitar Logo
+                            </button>
+                        </div>
+                        <div class="banner-toggle">
+                            <span>Mostrar Banner:</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="bannerToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="editor-buttons">
+                            <button class="vmix-button vmix-button-primary" id="saveBannerBtn">
+                                <i class="fas fa-save"></i> Aplicar Cambios
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Controles independientes -->
+                <div class="vmix-controls">
+                    <div class="control-group">
+                        <span class="control-label">Previa:</span>
+                        <div class="control-button play" id="previewPlayBtn" title="Reproducir vista previa">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="control-button" id="previewPauseBtn" title="Pausar vista previa">
+                            <i class="fas fa-pause"></i>
+                        </div>
+                        <div class="control-button restart" id="previewRestartBtn" title="Reiniciar vista previa">
+                            <i class="fas fa-undo"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <span class="control-label">General:</span>
+                        <div class="control-button play" id="programPlayBtn" title="Reproducir vista general">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="control-button" id="programPauseBtn" title="Pausar vista general">
+                            <i class="fas fa-pause"></i>
+                        </div>
+                        <div class="control-button restart" id="programRestartBtn" title="Reiniciar vista general">
+                            <i class="fas fa-undo"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <span class="control-label">Overlays:</span>
+                        <button class="vmix-button" id="addLogoBtn" title="Añadir logo">
+                            <i class="fas fa-image"></i> Logo
+                        </button>
+                        <button class="vmix-button" id="toggleBannerBtn" title="Alternar banner">
+                            <i class="fas fa-tv"></i> Banner
+                        </button>
+                        <button class="vmix-button" id="editBannerBtn" title="Editar banner">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                    </div>
+                    
+                    <div class="control-group">
+                        <span class="control-label">Vol. General:</span>
+                        <input type="range" class="volume-slider" id="programVolumeSlider" min="0" max="1" step="0.1" value="1">
+                    </div>
+                    
+                    <div class="control-group">
+                        <span class="control-label">Banner:</span>
+                        <button class="show-banner-btn" id="showBannerBtn" title="Mostrar banner por 30 segundos">
+                            <i class="fas fa-bullhorn"></i> Mostrar Banner
+                        </button>
+                        <span class="banner-timer" id="bannerTimer"></span>
+                    </div>
+                    
+                    <div class="position-info" id="positionInfo">
+                        00:00 / 00:00
+                    </div>
+                    
+                    <div class="control-button" id="fullscreenBtn" title="Pantalla completa">
+                        <i class="fas fa-expand"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Input oculto para logo -->
+    <input type="file" id="logoFile" accept="image/*" style="display: none;">
+    
+    <!-- Notificación -->
+    <div class="vmix-notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText"></span>
+    </div>
+
+    <!-- Script de integración con Electron -->
+    <script>
+        // Configuración específica para Electron
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar si estamos en Electron
+            if (window.electronAPI) {
+                console.log('✅ Ejecutando en Electron - TV Switcher Desktop');
+                
+                // Obtener y mostrar versión de la aplicación
+                window.electronAPI.getAppVersion().then(version => {
+                    document.getElementById('appVersion').textContent = `v${version}`;
+                    document.title = `TV Switcher Desktop v${version}`;
+                });
+                
+                // Manejar archivos seleccionados desde el menú
+                window.electronAPI.onFileSelected((event, filePath) => {
+                    console.log('📁 Archivo seleccionado desde menú:', filePath);
+                    handleFileFromDesktop(filePath);
+                });
+                
+                // Manejar acciones del menú
+                window.electronAPI.onMenuAction((event, action) => {
+                    console.log('📋 Acción del menú:', action);
+                    handleMenuAction(action);
+                });
+                
+                // Mejorar la gestión de archivos locales para Electron
+                enhanceDesktopFileHandling();
+                
+                // Mostrar notificación de bienvenida
+                setTimeout(() => {
+                    showNotification('TV Switcher Desktop iniciado correctamente');
+                }, 1000);
+                
+            } else {
+                console.log('🌐 Ejecutando en navegador web');
+                document.querySelector('.electron-badge').style.display = 'none';
+            }
+            
+            // Función para mejorar el manejo de archivos en Electron
+            function enhanceDesktopFileHandling() {
+                const selectFileBtn = document.getElementById('selectFileBtn');
+                if (selectFileBtn) {
+                    selectFileBtn.onclick = async () => {
+                        try {
+                            const result = await window.electronAPI.showOpenDialog({
+                                properties: ['openFile'],
+                                filters: [
+                                    { name: 'Medios', extensions: ['mp4', 'webm', 'ogg', 'mov', 'avi', 'mkv', 'png', 'jpg', 'jpeg', 'gif', 'webp'] },
+                                    { name: 'Videos', extensions: ['mp4', 'webm', 'ogg', 'mov', 'avi', 'mkv'] },
+                                    { name: 'Imágenes', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }
+                                ]
+                            });
+                            
+                            if (!result.canceled && result.filePaths.length > 0) {
+                                const filePath = result.filePaths[0];
+                                handleFileFromDesktop(filePath);
+                            }
+                        } catch (error) {
+                            console.error('Error al seleccionar archivo:', error);
+                            showNotification('Error al seleccionar archivo');
+                        }
+                    };
+                }
+            }
+            
+            // Función para manejar archivos desde el escritorio
+            function handleFileFromDesktop(filePath) {
+                console.log('Manejando archivo desde escritorio:', filePath);
+                
+                // Obtener información del archivo
+                window.electronAPI.getFileInfo(filePath).then(fileInfo => {
+                    const fileName = fileInfo.name;
+                    const fileSize = formatFileSize(fileInfo.size);
+                    
+                    // Actualizar la interfaz
+                    const fileInfoElement = document.getElementById('fileInfo');
+                    if (fileInfoElement) {
+                        fileInfoElement.textContent = `Archivo seleccionado: ${fileName} (${fileSize})`;
+                    }
+                    
+                    // Determinar el tipo de archivo
+                    const extension = fileName.split('.').pop().toLowerCase();
+                    const isVideo = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'mkv'].includes(extension);
+                    const isImage = ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(extension);
+                    
+                    if (isVideo) {
+                        // Cambiar a tipo video
+                        document.querySelectorAll('.media-type-btn').forEach(btn => btn.classList.remove('active'));
+                        document.querySelector('.media-type-btn[data-type="video"]').classList.add('active');
+                        document.getElementById('imageDuration').style.display = 'none';
+                        document.getElementById('pngOptions').style.display = 'none';
+                    } else if (isImage) {
+                        // Cambiar a tipo imagen
+                        document.querySelectorAll('.media-type-btn').forEach(btn => btn.classList.remove('active'));
+                        document.querySelector('.media-type-btn[data-type="image"]').classList.add('active');
+                        document.getElementById('imageDuration').style.display = 'block';
+                        document.getElementById('pngOptions').style.display = 'block';
+                    }
+                    
+                    // Actualizar la URL con la ruta del archivo
+                    document.getElementById('channelUrl').value = `file://${filePath}`;
+                    
+                    showNotification(`Archivo "${fileName}" cargado correctamente`);
+                }).catch(error => {
+                    console.error('Error al obtener información del archivo:', error);
+                    showNotification('Error al cargar el archivo');
+                });
+            }
+            
+            // Función para manejar acciones del menú
+            function handleMenuAction(action) {
+                switch(action) {
+                    case 'new-channel':
+                        document.getElementById('channelName').value = '';
+                        document.getElementById('channelUrl').value = '';
+                        document.getElementById('channelName').focus();
+                        showNotification('Nuevo canal listo para agregar');
+                        break;
+                        
+                    case 'play-preview':
+                        if (window.playPreview) window.playPreview();
+                        break;
+                        
+                    case 'play-program':
+                        if (window.playProgram) window.playProgram();
+                        break;
+                        
+                    case 'transition':
+                        if (window.startTransition) window.startTransition();
+                        break;
+                }
+            }
+            
+            // Función para formatear tamaño de archivo
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // Función para mostrar notificaciones
+            function showNotification(message) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notificationText');
+                if (notification && notificationText) {
+                    notificationText.textContent = message;
+                    notification.classList.add('show');
+                    setTimeout(() => {
+                        notification.classList.remove('show');
+                    }, 3000);
+                }
+            }
+            
+            // Actualizar reloj
+            function updateClock() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString();
+                const dateString = now.toLocaleDateString();
+                const currentTimeElement = document.getElementById('currentTime');
+                if (currentTimeElement) {
+                    currentTimeElement.textContent = `${dateString} ${timeString}`;
+                }
+            }
+            
+            setInterval(updateClock, 1000);
+            updateClock();
+        });
+    </script>
+    
+    <!-- Script principal de la aplicación -->
+    <script>
+        // Variables globales de la aplicación
+        let channels = JSON.parse(localStorage.getItem('tvSwitcherChannels')) || [];
+        let currentPreviewChannel = null;
+        let currentProgramChannel = null;
+        let previewElement = null;
+        let programElement = null;
+        let editingChannelId = null;
+        let channelPositions = JSON.parse(localStorage.getItem('tvSwitcherPositions')) || {};
+        let bannerSettings = JSON.parse(localStorage.getItem('bannerSettings')) || {
+            channelName: "CRUCE TV",
+            programTitle: "NOTICIAS DE ÚLTIMA HORA",
+            programSubtitle: "Información al minuto",
+            logoUrl: "",
+            showBanner: true
+        };
+        
+        let videoLoopEnabled = false;
+        let listLoopEnabled = false;
+        let currentMediaType = 'video';
+        let logoOverlay = null;
+        let bannerOverlay = null;
+        let imageDisplayTimer = null;
+        let transitionTimer = null;
+        let bannerTimerInterval = null;
+        let bannerTimeRemaining = 0;
+        let isBannerVisible = false;
+        let useFileUpload = false;
+        let selectedFile = null;
+        let imageScale = 1;
+        let imageRotation = 0;
+
+        // Inicializar la aplicación cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            loadBannerSettings();
+            
+            // Cargar canales guardados
+            if (channels.length > 0) {
+                playPreviewChannel(channels[0]);
+            }
+        });
+
+        function initializeApp() {
+            renderChannelList();
+            updateStatusIndicators();
+            updateBannerTimerDisplay();
+        }
+
+        function setupEventListeners() {
+            // Selector de tipo de medio
+            document.querySelectorAll('.media-type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.media-type-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMediaType = this.dataset.type;
+                    
+                    if (currentMediaType === 'image') {
+                        document.getElementById('imageDuration').style.display = 'block';
+                        document.getElementById('channelUrl').placeholder = 'URL de la imagen (JPG, PNG, GIF, WEBP)';
+                        document.getElementById('pngOptions').style.display = 'block';
+                    } else {
+                        document.getElementById('imageDuration').style.display = 'none';
+                        document.getElementById('channelUrl').placeholder = 'URL del video/YouTube (MP4, WebM, etc.)';
+                        document.getElementById('pngOptions').style.display = 'none';
+                    }
+                });
+            });
+            
+            // Botón para alternar entre URL y carga de archivo
+            document.getElementById('toggleUploadBtn').addEventListener('click', toggleUploadMode);
+            
+            // Botón para seleccionar archivo
+            document.getElementById('selectFileBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+            
+            // Manejar selección de archivo
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+            
+            // Agregar canal
+            document.getElementById('addChannelBtn').addEventListener('click', addChannel);
+            
+            // Actualizar canal
+            document.getElementById('updateChannelBtn').addEventListener('click', updateChannel);
+            
+            // Cancelar edición
+            document.getElementById('cancelEditBtn').addEventListener('click', cancelEdit);
+            
+            // Eliminar canal seleccionado
+            document.getElementById('clearSelectedBtn').addEventListener('click', clearSelectedChannel);
+            
+            // Controles de vista previa
+            document.getElementById('previewPlayBtn').addEventListener('click', playPreview);
+            document.getElementById('previewPauseBtn').addEventListener('click', pausePreview);
+            document.getElementById('previewRestartBtn').addEventListener('click', restartPreview);
+            
+            // Controles de vista general
+            document.getElementById('programPlayBtn').addEventListener('click', playProgram);
+            document.getElementById('programPauseBtn').addEventListener('click', pauseProgram);
+            document.getElementById('programRestartBtn').addEventListener('click', restartProgram);
+            
+            // Botones de salto de tiempo
+            document.getElementById('skipBackBtn').addEventListener('click', skipBack);
+            document.getElementById('skipForwardBtn').addEventListener('click', skipForward);
+            
+            // Controles de volumen
+            document.getElementById('previewVolumeSlider').addEventListener('input', setPreviewVolume);
+            document.getElementById('programVolumeSlider').addEventListener('input', setProgramVolume);
+            
+            // Barra de progreso
+            document.getElementById('previewProgressBar').addEventListener('click', seekPreview);
+            
+            // Pantalla completa
+            document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+            
+            // Botón de transición
+            document.getElementById('transitionBtn').addEventListener('click', startTransition);
+            
+            // Botones de logo y banner
+            document.getElementById('addLogoBtn').addEventListener('click', () => document.getElementById('logoFile').click());
+            document.getElementById('logoFile').addEventListener('change', handleLogoUpload);
+            document.getElementById('toggleBannerBtn').addEventListener('click', toggleBannerVisibility);
+            document.getElementById('editBannerBtn').addEventListener('click', toggleBannerEditor);
+            document.getElementById('removeLogoBtn').addEventListener('click', removeLogoFromPlayer);
+            document.getElementById('bannerToggle').addEventListener('change', updateBannerVisibility);
+            
+            // Banner editor
+            document.getElementById('saveBannerBtn').addEventListener('click', saveBannerSettings);
+            document.getElementById('closeBannerEditorBtn').addEventListener('click', toggleBannerEditor);
+            document.getElementById('logoUpload').addEventListener('change', handleLogoUpload);
+            
+            // Botón para mostrar banner temporal
+            document.getElementById('showBannerBtn').addEventListener('click', showTemporaryBanner);
+            
+            // Permitir agregar con Enter
+            document.getElementById('channelName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addChannel();
+            });
+            
+            document.getElementById('channelUrl').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addChannel();
+            });
+            
+            // Opciones de PNG
+            document.getElementById('showTransparencyGrid').addEventListener('change', function() {
+                if (currentPreviewChannel && currentPreviewChannel.type === 'image') {
+                    playPreviewChannel(currentPreviewChannel);
+                }
+                if (currentProgramChannel && currentProgramChannel.type === 'image') {
+                    playProgramChannel(currentProgramChannel);
+                }
+            });
+            
+            document.getElementById('preserveAspectRatio').addEventListener('change', function() {
+                if (currentPreviewChannel && currentPreviewChannel.type === 'image') {
+                    playPreviewChannel(currentPreviewChannel);
+                }
+                if (currentProgramChannel && currentProgramChannel.type === 'image') {
+                    playProgramChannel(currentProgramChannel);
+                }
+            });
+        }
+
+        // Funciones principales de la aplicación
+        function toggleUploadMode() {
+            useFileUpload = !useFileUpload;
+            const fileUploadSection = document.getElementById('fileUploadSection');
+            const channelUrlInput = document.getElementById('channelUrl');
+            const toggleUploadBtn = document.getElementById('toggleUploadBtn');
+            
+            if (useFileUpload) {
+                channelUrlInput.style.display = 'none';
+                fileUploadSection.style.display = 'block';
+                toggleUploadBtn.innerHTML = '<i class="fas fa-link"></i>';
+                toggleUploadBtn.title = 'Cambiar a URL';
+            } else {
+                channelUrlInput.style.display = 'block';
+                fileUploadSection.style.display = 'none';
+                toggleUploadBtn.innerHTML = '<i class="fas fa-upload"></i>';
+                toggleUploadBtn.title = 'Cambiar a carga de archivo';
+                selectedFile = null;
+                document.getElementById('fileInput').value = '';
+                document.getElementById('fileInfo').textContent = 'No se ha seleccionado ningún archivo';
+            }
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const fileType = file.type;
+            const isVideo = fileType.startsWith('video/');
+            const isImage = fileType.startsWith('image/');
+            
+            if (!isVideo && !isImage) {
+                showNotification('Por favor, selecciona un archivo de video o imagen');
+                event.target.value = '';
+                return;
+            }
+            
+            selectedFile = file;
+            document.getElementById('fileInfo').textContent = `Archivo seleccionado: ${file.name} (${formatFileSize(file.size)})`;
+            
+            if (isVideo) {
+                document.querySelectorAll('.media-type-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.media-type-btn[data-type="video"]').classList.add('active');
+                currentMediaType = 'video';
+                document.getElementById('imageDuration').style.display = 'none';
+                document.getElementById('pngOptions').style.display = 'none';
+            } else if (isImage) {
+                document.querySelectorAll('.media-type-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.media-type-btn[data-type="image"]').classList.add('active');
+                currentMediaType = 'image';
+                document.getElementById('imageDuration').style.display = 'block';
+                document.getElementById('pngOptions').style.display = 'block';
+            }
+            
+            showNotification('Archivo seleccionado correctamente');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function addChannel() {
+            const name = document.getElementById('channelName').value.trim();
+            const url = document.getElementById('channelUrl').value.trim();
+            const duration = document.getElementById('imageDuration').value || 5;
+            
+            if (!name) {
+                showNotification('Por favor, ingresa un nombre para el canal');
+                return;
+            }
+            
+            if (!useFileUpload && !url) {
+                showNotification('Por favor, ingresa una URL o selecciona un archivo');
+                return;
+            }
+            
+            if (useFileUpload && !selectedFile) {
+                showNotification('Por favor, selecciona un archivo');
+                return;
+            }
+            
+            let mediaUrl = '';
+            
+            if (useFileUpload) {
+                mediaUrl = URL.createObjectURL(selectedFile);
+            } else {
+                mediaUrl = url;
+            }
+            
+            const newChannel = {
+                id: Date.now().toString(),
+                name,
+                url: mediaUrl,
+                type: currentMediaType,
+                duration: currentMediaType === 'image' ? parseInt(duration) : 0,
+                isLocalFile: useFileUpload,
+                fileName: useFileUpload ? selectedFile.name : null,
+                isYouTube: currentMediaType !== 'image' && isYouTubeUrl(mediaUrl),
+                imageSettings: {
+                    scale: 1,
+                    rotation: 0
+                }
+            };
+            
+            channels.push(newChannel);
+            saveChannels();
+            renderChannelList();
+            
+            // Limpiar formulario
+            document.getElementById('channelName').value = '';
+            if (!useFileUpload) {
+                document.getElementById('channelUrl').value = '';
+            } else {
+                selectedFile = null;
+                document.getElementById('fileInput').value = '';
+                document.getElementById('fileInfo').textContent = 'No se ha seleccionado ningún archivo';
+            }
+            document.getElementById('imageDuration').value = '';
+            
+            // Reproducir el nuevo canal
+            playPreviewChannel(newChannel);
+            
+            showNotification('Canal agregado correctamente');
+        }
+
+        // Funciones de reproducción
+        function playPreviewChannel(channel) {
+            if (previewElement && currentPreviewChannel) {
+                saveCurrentPreviewPosition();
+            }
+            
+            currentPreviewChannel = channel;
+            stopPreviewMedia();
+            
+            if (channel.type === 'video') {
+                playPreviewVideoChannel(channel);
+            } else {
+                playPreviewImageChannel(channel);
+            }
+            
+            document.querySelectorAll('.channel-button').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.channelId === channel.id) {
+                    item.classList.add('active');
+                }
+            });
+            
+            updateStatusIndicators();
+        }
+
+        function playProgramChannel(channel) {
+            if (programElement && currentProgramChannel) {
+                saveCurrentProgramPosition();
+            }
+            
+            currentProgramChannel = channel;
+            stopProgramMedia();
+            
+            if (channel.type === 'video') {
+                playProgramVideoChannel(channel);
+            } else {
+                playProgramImageChannel(channel);
+            }
+            
+            updateStatusIndicators();
+        }
+
+        // Funciones de YouTube
+        function getYouTubeId(url) {
+            const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[7].length === 11) ? match[7] : false;
+        }
+
+        function isYouTubeUrl(url) {
+            return url.includes('youtube.com') || url.includes('youtu.be');
+        }
+
+        function createYouTubeIframe(videoId, autoplay = true) {
+            const iframe = document.createElement('iframe');
+            iframe.className = 'youtube-iframe';
+            iframe.id = 'ytplayer-' + Date.now();
+            
+            const params = new URLSearchParams({
+                'autoplay': autoplay ? 1 : 0,
+                'controls': 0,
+                'disablekb': 1,
+                'enablejsapi': 1,
+                'fs': 0,
+                'iv_load_policy': 3,
+                'loop': 0,
+                'modestbranding': 1,
+                'playsinline': 1,
+                'rel': 0,
+                'showinfo': 0
+            });
+            
+            iframe.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+            iframe.allow = 'autoplay; encrypted-media; accelerometer; gyroscope; picture-in-picture';
+            iframe.allowFullscreen = true;
+            iframe.frameBorder = '0';
+            
+            return iframe;
+        }
+
+        // Funciones de control
+        function playPreview() {
+            if (previewElement && previewElement.tagName === 'VIDEO') {
+                previewElement.play();
+            }
+            updateStatusIndicators();
+        }
+
+        function pausePreview() {
+            if (previewElement && previewElement.tagName === 'VIDEO') {
+                previewElement.pause();
+                saveCurrentPreviewPosition();
+                updateStatusIndicators();
+            }
+        }
+
+        function restartPreview() {
+            if (previewElement && previewElement.tagName === 'VIDEO' && currentPreviewChannel) {
+                previewElement.currentTime = 0;
+                channelPositions[currentPreviewChannel.id] = 0;
+                savePositions();
+                previewElement.play();
+                updateStatusIndicators();
+            }
+        }
+
+        function playProgram() {
+            if (programElement && programElement.tagName === 'VIDEO') {
+                programElement.play();
+            }
+            updateStatusIndicators();
+        }
+
+        function pauseProgram() {
+            if (programElement && programElement.tagName === 'VIDEO') {
+                programElement.pause();
+                saveCurrentProgramPosition();
+                updateStatusIndicators();
+            }
+        }
+
+        function restartProgram() {
+            if (programElement && programElement.tagName === 'VIDEO' && currentProgramChannel) {
+                programElement.currentTime = 0;
+                channelPositions[currentProgramChannel.id] = 0;
+                savePositions();
+                programElement.play();
+                updateStatusIndicators();
+            }
+        }
+
+        function startTransition() {
+            if (!currentPreviewChannel) {
+                showNotification('No hay contenido en la vista previa para transpasar');
+                return;
+            }
+            
+            const transitionTime = parseInt(document.getElementById('transitionTime').value) || 0;
+            
+            if (transitionTime > 0) {
+                showNotification(`Transición programada en ${transitionTime} segundos`);
+                clearTimeout(transitionTimer);
+                transitionTimer = setTimeout(() => {
+                    transitionToProgram();
+                }, transitionTime * 1000);
+            } else {
+                transitionToProgram();
+            }
+        }
+
+        function transitionToProgram() {
+            playProgramChannel(currentPreviewChannel);
+            showNotification('Contenido transpasado a vista general');
+        }
+
+        // Funciones de utilidad
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            if (notification && notificationText) {
+                notificationText.textContent = message;
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        function saveChannels() {
+            localStorage.setItem('tvSwitcherChannels', JSON.stringify(channels));
+        }
+
+        function savePositions() {
+            localStorage.setItem('tvSwitcherPositions', JSON.stringify(channelPositions));
+        }
+
+        // Hacer funciones disponibles globalmente para Electron
+        window.playPreview = playPreview;
+        window.playProgram = playProgram;
+        window.startTransition = startTransition;
+
+        console.log('✅ TV Switcher Desktop inicializado correctamente');
+    </script>
+</body>
+</html>
